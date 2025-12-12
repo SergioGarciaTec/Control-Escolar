@@ -1,0 +1,480 @@
+{
+	"info": {
+		"_postman_id": "8c5e1c4e-9d2a-4f51-b01a-8e2b8c5e1c4e",
+		"name": "Sistema Control Escolar (Prueba Técnica)",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"description": "Colección completa para probar los endpoints de la API REST del Sistema de Control Escolar, incluyendo la gestión de tokens JWT y la validación de roles."
+	},
+	"item": [
+		{
+			"name": "BASE URL (Variable)",
+			"description": "Define la URL base de tu API. (Usar http://localhost:3000)",
+			"item": []
+		},
+		{
+			"name": "🔐 1. Autenticación (JWT)",
+			"item": [
+				{
+					"name": "POST /auth/login (Maestro)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"GabrielaMaestro@escuela.com\",\n    \"password\": \"maestro123\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/api/auth/login",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var data = JSON.parse(responseBody);",
+									"pm.environment.set(\"JWT_MAESTRO\", data.token);",
+									"pm.environment.set(\"MAESTRO_ID\", data.usuario.id);",
+									"pm.test(\"Login Maestro Exitoso\", function () {",
+									"    pm.response.to.have.status(200);",
+									"    pm.expect(data.token).to.be.a('string');",
+									"    pm.expect(data.usuario.rol).to.equal('MAESTRO');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"description": "Inicia sesión como Maestro y guarda el token JWT en la variable de entorno `JWT_MAESTRO`."
+				},
+				{
+					"name": "POST /auth/login (Admin)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"RobertoAdmin@escuela.com\",\n    \"password\": \"admin123\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/api/auth/login",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var data = JSON.parse(responseBody);",
+									"pm.environment.set(\"JWT_ADMIN\", data.token);",
+									"pm.test(\"Login Admin Exitoso\", function () {",
+									"    pm.response.to.have.status(200);",
+									"    pm.expect(data.usuario.rol).to.equal('CONTROL_ESCOLAR');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"description": "Inicia sesión como Admin y guarda el token JWT en la variable de entorno `JWT_ADMIN`."
+				}
+			]
+		},
+		{
+			"name": "👨‍🏫 2. Maestro (Rutas Protegidas)",
+			"item": [
+				{
+					"name": "GET /maestro/alumnos",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{JWT_MAESTRO}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/api/maestro/alumnos",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"maestro",
+								"alumnos"
+							]
+						}
+					},
+					"description": "Obtiene la lista de alumnos asignados al maestro autenticado (Gabriela). Debe estar filtrado por asignación."
+				},
+				{
+					"name": "POST /maestro/calificaciones (Registrar/Editar)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{JWT_MAESTRO}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"alumno_id\": 1, \n    \"materia_id\": 1, \n    \"nota\": 95.50,\n    \"observaciones\": \"Registro de primera calificación.\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/api/maestro/calificaciones",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"maestro",
+								"calificaciones"
+							]
+						}
+					},
+					"description": "Crea o actualiza una calificación. Usa el mismo endpoint para editar. Requiere Token de MAESTRO."
+				},
+				{
+					"name": "GET /maestro/materias",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{JWT_MAESTRO}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/api/maestro/materias",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"maestro",
+								"materias"
+							]
+						}
+					},
+					"description": "Obtiene la lista de materias que el maestro imparte (filtrado por asignación)."
+				}
+			]
+		},
+		{
+			"name": "🏫 3. Control Escolar (Admin)",
+			"item": [
+				{
+					"name": "GET /controlescolar/reporte",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{JWT_ADMIN}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/api/controlescolar/reporte",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"controlescolar",
+								"reporte"
+							]
+						}
+					},
+					"description": "Obtiene el reporte global de todas las calificaciones. Requiere Token de ADMIN."
+				},
+				{
+					"name": "DELETE /controlescolar/calificaciones/:id",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{JWT_ADMIN}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/api/controlescolar/calificaciones/1",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"controlescolar",
+								"calificaciones",
+								"1"
+							]
+						}
+					},
+					"description": "Elimina (Soft Delete) una calificación específica por ID. Solo ADMIN."
+				},
+				{
+					"name": "POST /controlescolar/usuarios (Crear Maestro/Admin)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{JWT_ADMIN}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nombre\": \"Nuevo Profesor\",\n    \"email\": \"nuevo@escuela.com\",\n    \"password\": \"123456\",\n    \"rol\": \"MAESTRO\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/api/controlescolar/usuarios",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"controlescolar",
+								"usuarios"
+							]
+						}
+					},
+					"description": "Crea nuevos usuarios (Maestro o CONTROL_ESCOLAR). Solo ADMIN."
+				},
+				{
+					"name": "POST /controlescolar/alumnos (Crear Alumno)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{JWT_ADMIN}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nombre\": \"Alumno Nuevo\",\n    \"matricula\": \"A999\",\n    \"grupo\": \"3-F\",\n    \"fecha_nacimiento\": \"2004-10-25\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/api/controlescolar/alumnos",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"controlescolar",
+								"alumnos"
+							]
+						}
+					},
+					"description": "Crea un nuevo alumno. Solo ADMIN."
+				},
+				{
+					"name": "PUT /controlescolar/alumnos/:id (Editar Grupo)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{JWT_ADMIN}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"grupo\": \"3-A\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/api/controlescolar/alumnos/8",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"controlescolar",
+								"alumnos",
+								"8"
+							]
+						}
+					},
+					"description": "Modifica el grupo de un alumno por ID. Solo ADMIN."
+				},
+				{
+					"name": "DELETE /controlescolar/alumnos/:id (Eliminar Alumno)",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{JWT_ADMIN}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/api/controlescolar/alumnos/8",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"controlescolar",
+								"alumnos",
+								"8"
+							]
+						}
+					},
+					"description": "Elimina un alumno (y todas sus referencias) por ID. Solo ADMIN."
+				},
+				{
+					"name": "POST /controlescolar/asignar (Asignar Carga)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{JWT_ADMIN}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"maestro_id\": 3, \n    \"alumno_id\": 8, \n    \"materia_id\": 3\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/api/controlescolar/asignar",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"controlescolar",
+								"asignar"
+							]
+						}
+					},
+					"description": "Asigna un Maestro a un Alumno en una Materia. Solo ADMIN."
+				},
+				{
+					"name": "GET /controlescolar/catalogos",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{JWT_ADMIN}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/api/controlescolar/catalogos",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"controlescolar",
+								"catalogos"
+							]
+						}
+					},
+					"description": "Obtiene listas de Maestros, Alumnos y Materias para los SELECTs del panel Admin."
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "BASE_URL",
+			"value": "http://localhost:3000",
+			"type": "string"
+		}
+	]
+}
